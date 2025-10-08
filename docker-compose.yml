@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: langchain_api
+    restart: unless-stopped
+    ports:
+      - "87:8080"
+    env_file:
+      - .env
+    depends_on:
+      - mysql
+      - redis
+
+  mysql:
+    image: mysql:8.0
+    container_name: langchain_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: 123
+      MYSQL_DATABASE: langchain_db
+      MYSQL_USER: langchain
+      MYSQL_PASSWORD: 123
+    ports:
+      - "3317:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  redis:
+    image: redis:7.0
+    container_name: langchain_redis
+    restart: unless-stopped
+    ports:
+      - "6317:6379"
+    command: [ "redis-server", "--requirepass", "" ] # empty password if your .env has null
+    volumes:
+      - redis_data:/data
+
+#  seeder:
+#    build:
+#      context: .
+#      dockerfile: dev.Dockerfile
+#    container_name: langchain_seeder
+#    restart: unless-stopped
+#    command: [ "./seed" ]
+#    env_file:
+#      - .env
+
+volumes:
+  mysql_data:
+  redis_data:
