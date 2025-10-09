@@ -1,4 +1,743 @@
+basePath: /api
+definitions:
+  dto.CreateAgentDTO:
+    properties:
+      model:
+        minLength: 1
+        type: string
+      name:
+        maxLength: 256
+        minLength: 2
+        type: string
+      provider:
+        maxLength: 256
+        minLength: 1
+        type: string
+      system_prompt:
+        maxLength: 5000
+        type: string
+      userId:
+        maximum: 256
+        minimum: 2
+        type: integer
+    required:
+    - model
+    - name
+    - system_prompt
+    - userId
+    type: object
+  dto.CreateChatDTO:
+    properties:
+      agentId:
+        type: integer
+    required:
+    - agentId
+    type: object
+  dto.CreateMessageDTO:
+    properties:
+      chatId:
+        type: integer
+      content:
+        maxLength: 1000
+        minLength: 1
+        type: string
+      sender:
+        enum:
+        - agent
+        - user
+        type: string
+    required:
+    - content
+    - sender
+    type: object
+  dto.CreateOrganizationDTO:
+    properties:
+      creatorId:
+        type: integer
+      name:
+        maxLength: 255
+        type: string
+    required:
+    - creatorId
+    - name
+    type: object
+  dto.CreateUserDTO:
+    properties:
+      email:
+        type: string
+      name:
+        maxLength: 255
+        type: string
+    required:
+    - email
+    - name
+    type: object
+  v1.Agent:
+    properties:
+      created_at:
+        type: string
+      id:
+        type: integer
+      model:
+        type: string
+      name:
+        type: string
+      provider:
+        type: string
+      system_prompt:
+        type: string
+      user:
+        $ref: '#/definitions/v1.User'
+      user_id:
+        description: agent owner
+        type: integer
+    type: object
+  v1.Chat:
+    properties:
+      agent:
+        $ref: '#/definitions/v1.Agent'
+      agentId:
+        type: integer
+      createdAt:
+        type: string
+      id:
+        type: integer
+      messages:
+        items:
+          $ref: '#/definitions/v1.Message'
+        type: array
+    type: object
+  v1.Message:
+    properties:
+      chatId:
+        type: integer
+      content:
+        type: string
+      id:
+        type: integer
+      sender:
+        description: '"user" or "agent"'
+        type: string
+      timestamp:
+        type: string
+    type: object
+  v1.Organization:
+    properties:
+      createdAt:
+        type: string
+      creator:
+        $ref: '#/definitions/v1.User'
+      creatorId:
+        type: integer
+      id:
+        type: integer
+      name:
+        type: string
+      users:
+        items:
+          $ref: '#/definitions/v1.User'
+        type: array
+    type: object
+  v1.User:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      id:
+        type: integer
+      name:
+        type: string
+      organizations:
+        items:
+          $ref: '#/definitions/v1.Organization'
+        type: array
+    type: object
+host: localhost
 info:
   contact: {}
-paths: {}
+  description: This is the API documentation for AI-Agent.
+  title: Nomad Ai-Agent API
+  version: "1.0"
+paths:
+  /v1/agent:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/v1.Agent'
+            type: array
+      summary: Get All Agents
+      tags:
+      - Agent
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateAgentDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/v1.Agent'
+      summary: Create Agent
+      tags:
+      - Agent
+  /v1/agent/{id}:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete Agent
+      tags:
+      - Agent
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.Agent'
+      summary: Get Agent by ID
+      tags:
+      - Agent
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Agent payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateAgentDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.Agent'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update Agent
+      tags:
+      - Agent
+  /v1/chat:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/v1.Chat'
+            type: array
+      summary: Get All Chats
+      tags:
+      - Chat
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateChatDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/v1.Chat'
+      summary: Create Chat
+      tags:
+      - Chat
+  /v1/chat/{id}:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete Chat
+      tags:
+      - Chat
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.Chat'
+      summary: Get Chat by ID
+      tags:
+      - Chat
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Chat payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateChatDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.Chat'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update Chat
+      tags:
+      - Chat
+  /v1/message:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/v1.Message'
+            type: array
+      summary: Get All Messages
+      tags:
+      - Message
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateMessageDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/v1.Message'
+      summary: Create Message
+      tags:
+      - Message
+  /v1/message/{id}:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete Message
+      tags:
+      - Message
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.Message'
+      summary: Get Message by ID
+      tags:
+      - Message
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Message payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateMessageDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.Message'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update Message
+      tags:
+      - Message
+  /v1/organization:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/v1.Organization'
+            type: array
+      summary: Get All Organizations
+      tags:
+      - Organization
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateOrganizationDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/v1.Organization'
+      summary: Create Organization
+      tags:
+      - Organization
+  /v1/organization/{id}:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete Organization
+      tags:
+      - Organization
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.Organization'
+      summary: Get Organization by ID
+      tags:
+      - Organization
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Organization payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateOrganizationDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.Organization'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update Organization
+      tags:
+      - Organization
+  /v1/user:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/v1.User'
+            type: array
+      summary: Get All Users
+      tags:
+      - User
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateUserDTO'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/v1.User'
+      summary: Create User
+      tags:
+      - User
+  /v1/user/{id}:
+    delete:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete User
+      tags:
+      - User
+    get:
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.User'
+      summary: Get User by ID
+      tags:
+      - User
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: User payload
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateUserDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/v1.User'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update User
+      tags:
+      - User
 swagger: "2.0"

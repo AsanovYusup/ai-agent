@@ -6,13 +6,13 @@ import (
 
 type Agent struct {
 	ID           uint      `gorm:"primaryKey" json:"id"`
-	UserID       uint      `json:"userId"` // agent owner
+	UserID       uint      `json:"user_id"` // agent owner
 	User         User      `gorm:"foreignKey:UserID" json:"user"`
 	Name         string    `json:"name"`
-	SystemPrompt string    `json:"systemPrompt"`
+	SystemPrompt string    `json:"system_prompt"`
 	Provider     string    `json:"provider"`
 	Model        string    `json:"model"`
-	CreatedAt    time.Time `json:"createdAt"`
+	CreatedAt    time.Time `json:"created_at"`
 }
 
 type Chat struct {
@@ -47,7 +47,7 @@ type OrganizationUser struct {
 }
 
 type User struct {
-	ID            int64          `gorm:"primaryKey" json:"id"`
+	ID            uint           `gorm:"primaryKey" json:"id"`
 	Name          string         `json:"name"`
 	Email         string         `gorm:"unique" json:"email"`
 	Password      string         `json:"-"`
